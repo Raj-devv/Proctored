@@ -1,0 +1,346 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Color Setup - PROCTORED</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+
+      body {
+        background: #eef4ff;
+        min-height: 100vh;
+        padding: 40px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: auto;
+      }
+
+      .header {
+        background: white;
+        padding: 25px;
+        border-radius: 20px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        margin-bottom: 30px;
+        text-align: center;
+      }
+
+      .header h1 {
+        color: #2563eb;
+        margin-bottom: 10px;
+      }
+
+      .header p {
+        color: #555;
+      }
+
+      .color-container {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .color-card {
+        height: 180px;
+        border-radius: 18px;
+        cursor: pointer;
+        position: relative;
+        transition: 0.3s;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+      }
+
+      .color-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .color-card h3 {
+        background: rgba(255, 255, 255, 0.85);
+        padding: 8px 16px;
+        border-radius: 10px;
+      }
+
+      .red {
+        background: red;
+      }
+
+      .blue {
+        background: blue;
+      }
+
+      .green {
+        background: green;
+      }
+
+      .yellow {
+        background: yellow;
+      }
+
+      .orange {
+        background: orange;
+      }
+
+      .purple {
+        background: purple;
+      }
+
+      .selected {
+        border: 4px solid #2563eb;
+        box-shadow: 0 0 15px rgba(37, 99, 235, 0.5);
+      }
+
+      .number-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 35px;
+        height: 35px;
+        background: white;
+        border-radius: 50%;
+        text-align: center;
+        line-height: 35px;
+        font-weight: bold;
+      }
+
+      .sequence-panel {
+        background: white;
+        padding: 25px;
+        border-radius: 18px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        margin-bottom: 30px;
+      }
+
+      .sequence-panel h2 {
+        color: #2563eb;
+        margin-bottom: 15px;
+      }
+
+      #selected-list {
+        line-height: 2;
+        min-height: 80px;
+      }
+
+      .save-btn {
+        display: block;
+        margin: auto;
+        padding: 14px 35px;
+        border: none;
+        border-radius: 10px;
+        background: #2563eb;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+      }
+
+      .save-btn:hover {
+        background: #1d4ed8;
+      }
+
+      .message-box {
+        width: fit-content;
+
+        margin: 20px auto;
+
+        padding: 12px 20px;
+
+        border-radius: 10px;
+
+        font-weight: bold;
+
+        min-height: 25px;
+
+        text-align: center;
+
+        transition: 0.3s;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>PROCTORED</h1>
+
+        <p>Create Your Color Password</p>
+
+        <br />
+
+        <p>Choose any 3 colors. The order you select will be remembered.</p>
+      </div>
+
+      <div class="color-container">
+        <div class="color-card red" onclick="selectColor(this, 'red')">
+          <h3>Red</h3>
+        </div>
+
+        <div class="color-card blue" onclick="selectColor(this, 'blue')">
+          <h3>Blue</h3>
+        </div>
+
+        <div class="color-card green" onclick="selectColor(this, 'green')">
+          <h3>Green</h3>
+        </div>
+
+        <div class="color-card yellow" onclick="selectColor(this, 'yellow')">
+          <h3>Yellow</h3>
+        </div>
+
+        <div class="color-card orange" onclick="selectColor(this, 'orange')">
+          <h3>Orange</h3>
+        </div>
+
+        <div class="color-card purple" onclick="selectColor(this, 'purple')">
+          <h3>Purple</h3>
+        </div>
+      </div>
+
+      <div class="sequence-panel">
+        <h2>Selected Sequence</h2>
+
+        <div id="selected-list">No colors selected.</div>
+      </div>
+
+      <button class="save-btn" onclick="saveColorSequence()">
+        Save Color Sequence
+      </button>
+
+      <p id="message" class="message-box"></p>
+    </div>
+
+    <script>
+      let selectedColors = [];
+
+      function updateSequenceDisplay() {
+        let list = document.getElementById("selected-list");
+
+        if (selectedColors.length === 0) {
+          list.innerHTML = "No colors selected.";
+
+          return;
+        }
+
+        let html = "";
+
+        selectedColors.forEach((color, index) => {
+          const colorIcons = {
+            red: "🔴",
+            blue: "🔵",
+            green: "🟢",
+            yellow: "🟡",
+            orange: "🟠",
+            purple: "🟣",
+          };
+
+          html += `${index + 1}️⃣ ${colorIcons[color]} ${color.charAt(0).toUpperCase() + color.slice(1)}<br>`;
+        });
+
+        list.innerHTML = html;
+      }
+
+      function refreshBadges() {
+        document
+          .querySelectorAll(".number-badge")
+          .forEach((badge) => badge.remove());
+
+        document.querySelectorAll(".color-card").forEach((card) => {
+          let color = card.querySelector("h3").innerText.toLowerCase();
+
+          let index = selectedColors.indexOf(color);
+
+          if (index !== -1) {
+            let badge = document.createElement("div");
+
+            badge.className = "number-badge";
+
+            badge.innerText = index + 1;
+
+            card.appendChild(badge);
+          }
+        });
+      }
+
+      function selectColor(card, color) {
+        let message = document.getElementById("message");
+
+        message.innerHTML = "";
+        message.style.background = "transparent";
+        message.style.border = "none";
+        if (selectedColors.includes(color)) {
+          selectedColors = selectedColors.filter((item) => item !== color);
+
+          card.classList.remove("selected");
+
+          refreshBadges();
+
+          updateSequenceDisplay();
+
+          return;
+        }
+
+        if (selectedColors.length >= 3) {
+          let message = document.getElementById("message");
+
+          message.style.background = "#fff3cd";
+          message.style.color = "#856404";
+          message.style.border = "2px solid #ffe69c";
+
+          message.innerHTML = "⚠️ Maximum 3 colors allowed.";
+
+          return;
+        }
+
+        selectedColors.push(color);
+
+        card.classList.add("selected");
+
+        refreshBadges();
+
+        updateSequenceDisplay();
+      }
+
+      function saveColorSequence() {
+        if (selectedColors.length !== 3) {
+          let message = document.getElementById("message");
+
+          message.style.background = "#f8d7da";
+          message.style.color = "#842029";
+          message.style.border = "2px solid #f5c2c7";
+
+          message.innerHTML = "⚠️ Please select exactly 3 colors.";
+
+          return;
+        }
+
+        fetch("/color-setup/", {
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": "{{ csrf_token }}",
+          },
+
+          body: JSON.stringify({
+            color_1: selectedColors[0],
+            color_2: selectedColors[1],
+            color_3: selectedColors[2],
+          }),
+        }).then((response) => {
+          if (response.ok) {
+            window.location.href = "/";
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

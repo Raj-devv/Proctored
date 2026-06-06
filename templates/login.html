@@ -1,0 +1,179 @@
+{% load static %}
+
+<!doctype html>
+<html>
+  <head>
+    <title>Login - PROCTORED</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+
+      body {
+        height: 100vh;
+
+        background-image: url("{% static 'images/bg/cyber-bg.jpg' %}");
+        background-size: cover;
+        background-position: center;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        padding-right: 120px;
+      }
+
+      .login-card {
+        width: 450px;
+
+        padding: 50px;
+
+        border-radius: 20px;
+
+        background: rgba(255, 255, 255, 0.12);
+
+        backdrop-filter: blur(12px);
+
+        border: 1px solid rgba(255, 255, 255, 0.2);
+
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+
+        color: white;
+      }
+
+      .title {
+        text-align: center;
+        margin-bottom: 10px;
+      }
+
+      .subtitle {
+        text-align: center;
+        margin-bottom: 30px;
+        color: #d9d9d9;
+      }
+
+      input {
+        width: 100%;
+
+        padding: 12px;
+
+        margin-bottom: 15px;
+
+        border: none;
+
+        border-radius: 10px;
+
+        outline: none;
+      }
+
+      .login-btn {
+        width: 100%;
+
+        padding: 12px;
+
+        border: none;
+
+        border-radius: 10px;
+
+        background: #2563eb;
+
+        color: white;
+
+        font-size: 16px;
+
+        cursor: pointer;
+      }
+
+      .login-btn:hover {
+        background: #1d4ed8;
+      }
+
+      .message {
+        margin-top: 15px;
+        text-align: center;
+        color: #ffb3b3;
+      }
+
+      .register {
+        margin-top: 25px;
+
+        text-align: center;
+      }
+
+      .register a {
+        color: white;
+        text-decoration: none;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="login-card">
+      <h1 class="title">PROCTORED</h1>
+
+      <p class="subtitle">Secure Graphical Authentication System</p>
+
+      <form method="POST">
+        {% csrf_token %}
+
+        <input type="text" name="username" placeholder="Username" required />
+
+        <input
+          type="password"
+          name="password"
+          placeholder="Password"
+          required
+        />
+
+        <button class="login-btn" type="submit">Login</button>
+        <br /><br />
+
+        <div style="text-align:center; margin-top:20px;">
+
+    <a href="{% url 'forgot_password' %}"
+       style="
+       color:#60a5fa;
+       font-weight:bold;
+       text-decoration:none;
+       font-size:18px;
+       ">
+       Forgot Password?
+    </a>
+
+</div>
+
+<hr style="
+margin:20px 0;
+border:none;
+height:1px;
+background:rgba(255,255,255,0.2);
+">
+
+<div style="text-align:center;">
+
+    <p style="
+    color:white;
+    margin-bottom:10px;
+    ">
+    Don't have an account?
+    </p>
+
+    <a href="{% url 'register' %}"
+       style="
+       color:white;
+       font-weight:bold;
+       text-decoration:none;
+       font-size:18px;
+       ">
+       Register Here
+    </a>
+
+</div>
+    </div>
+  </body>
+</html>

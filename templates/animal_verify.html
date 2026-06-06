@@ -1,0 +1,392 @@
+{% load static %}
+
+<!doctype html>
+<html>
+  <head>
+    <title>Animal Verification - PROCTORED</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+
+      body {
+        background: #eef4ff;
+        min-height: 100vh;
+        padding: 40px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: auto;
+      }
+
+      .header {
+        background: white;
+        padding: 25px;
+        border-radius: 20px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        margin-bottom: 30px;
+        text-align: center;
+      }
+
+      .header h1 {
+        color: #2563eb;
+        margin-bottom: 10px;
+      }
+
+      .header p {
+        color: #555;
+      }
+
+      .animal-container {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .animal-card {
+        background: white;
+
+        border: 3px solid transparent;
+
+        border-radius: 18px;
+
+        padding: 20px;
+
+        text-align: center;
+
+        cursor: pointer;
+
+        position: relative;
+
+        transition: 0.3s;
+
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+      }
+
+      .animal-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .animal-card img {
+        width: 120px;
+        height: 120px;
+      }
+
+      .animal-card h3 {
+        margin-top: 10px;
+        color: #333;
+      }
+
+      .selected {
+        border: 3px solid #2563eb;
+
+        box-shadow: 0 0 15px rgba(37, 99, 235, 0.5);
+      }
+
+      .number-badge {
+        position: absolute;
+
+        top: 10px;
+        right: 10px;
+
+        width: 35px;
+        height: 35px;
+
+        background: #2563eb;
+
+        color: white;
+
+        border-radius: 50%;
+
+        line-height: 35px;
+
+        font-weight: bold;
+      }
+
+      .sequence-panel {
+        background: white;
+
+        padding: 25px;
+
+        border-radius: 18px;
+
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+
+        margin-bottom: 30px;
+      }
+
+      .sequence-panel h2 {
+        color: #2563eb;
+        margin-bottom: 15px;
+      }
+
+      #selected-list {
+        color: #444;
+        line-height: 2;
+        min-height: 80px;
+      }
+
+      .save-btn {
+        display: block;
+
+        margin: auto;
+
+        padding: 14px 35px;
+
+        border: none;
+
+        border-radius: 10px;
+
+        background: #2563eb;
+
+        color: white;
+
+        font-size: 16px;
+
+        cursor: pointer;
+      }
+
+      .save-btn:hover {
+        background: #1d4ed8;
+      }
+
+      .message-box {
+        width: fit-content;
+
+        margin: 20px auto;
+
+        padding: 12px 20px;
+
+        border-radius: 10px;
+
+        font-weight: bold;
+
+        min-height: 25px;
+
+        text-align: center;
+
+        transition: 0.3s;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>PROCTORED</h1>
+
+        <p>Verify Your Animal Password</p>
+
+        <br />
+
+        <p>Select the same animal sequence you created during registration.</p>
+      </div>
+
+      <div class="animal-container">
+        <div class="animal-card" onclick="selectAnimal(this, 'lion')">
+          <img src="{% static 'images/animals/lion.png' %}" />
+          <h3>Lion</h3>
+        </div>
+
+        <div class="animal-card" onclick="selectAnimal(this, 'wolf')">
+          <img src="{% static 'images/animals/wolf.png' %}" />
+          <h3>Wolf</h3>
+        </div>
+
+        <div class="animal-card" onclick="selectAnimal(this, 'eagle')">
+          <img src="{% static 'images/animals/eagle.png' %}" />
+          <h3>Eagle</h3>
+        </div>
+
+        <div class="animal-card" onclick="selectAnimal(this, 'tiger')">
+          <img src="{% static 'images/animals/tiger.png' %}" />
+          <h3>Tiger</h3>
+        </div>
+
+        <div class="animal-card" onclick="selectAnimal(this, 'bear')">
+          <img src="{% static 'images/animals/bear.png' %}" />
+          <h3>Bear</h3>
+        </div>
+
+        <div class="animal-card" onclick="selectAnimal(this, 'fox')">
+          <img src="{% static 'images/animals/fox.png' %}" />
+          <h3>Fox</h3>
+        </div>
+      </div>
+
+      <div class="sequence-panel">
+        <h2>Selected Sequence</h2>
+
+        <div id="selected-list">No animals selected.</div>
+      </div>
+
+      <button class="save-btn" onclick="verifySequence()">
+        Verify Animal Sequence
+      </button>
+
+      <p id="message" class="message-box"></p>
+
+      <p
+        id="message"
+        style="text-align: center; margin-top: 15px; font-weight: bold"
+      ></p>
+    </div>
+
+    <script>
+      let selectedAnimals = [];
+
+      function updateSequenceDisplay() {
+        let list = document.getElementById("selected-list");
+
+        if (selectedAnimals.length === 0) {
+          list.innerHTML = "No animals selected.";
+          return;
+        }
+
+        let html = "";
+
+        selectedAnimals.forEach((animal, index) => {
+          const animalIcons = {
+            lion: "🦁",
+            wolf: "🐺",
+            eagle: "🦅",
+            tiger: "🐯",
+            bear: "🐻",
+            fox: "🦊",
+          };
+
+          html += `${index + 1}️⃣ ${animalIcons[animal]} ${animal.charAt(0).toUpperCase() + animal.slice(1)}<br>`;
+        });
+
+        list.innerHTML = html;
+      }
+
+      function refreshBadges() {
+        document
+          .querySelectorAll(".number-badge")
+          .forEach((badge) => badge.remove());
+
+        document.querySelectorAll(".animal-card").forEach((card) => {
+          let animal = card.querySelector("h3").innerText.toLowerCase();
+
+          let index = selectedAnimals.indexOf(animal);
+
+          if (index !== -1) {
+            let badge = document.createElement("div");
+
+            badge.className = "number-badge";
+
+            badge.innerText = index + 1;
+
+            card.appendChild(badge);
+          }
+        });
+      }
+
+      function selectAnimal(card, animal) {
+        let message = document.getElementById("message");
+
+        message.innerHTML = "";
+        message.style.background = "transparent";
+        message.style.border = "none";
+
+        if (selectedAnimals.includes(animal)) {
+          selectedAnimals = selectedAnimals.filter((item) => item !== animal);
+
+          card.classList.remove("selected");
+
+          refreshBadges();
+
+          updateSequenceDisplay();
+
+          return;
+        }
+
+        if (selectedAnimals.length >= 3) {
+          let message = document.getElementById("message");
+
+          message.style.background = "#fff3cd";
+          message.style.color = "#856404";
+          message.style.border = "2px solid #ffe69c";
+
+          message.innerHTML = "⚠️ Maximum 3 animals allowed.";
+
+          return;
+        }
+
+        selectedAnimals.push(animal);
+
+        card.classList.add("selected");
+
+        refreshBadges();
+
+        updateSequenceDisplay();
+      }
+
+      function verifySequence() {
+        if (selectedAnimals.length !== 3) {
+          let message = document.getElementById("message");
+
+          message.style.background = "#f8d7da";
+          message.style.color = "#842029";
+          message.style.border = "2px solid #f5c2c7";
+
+          message.innerHTML = "⚠️ Please select exactly 3 animals.";
+
+          return;
+        }
+
+        fetch("/animal-verify/", {
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": "{{ csrf_token }}",
+          },
+
+          body: JSON.stringify({
+            animals: selectedAnimals,
+          }),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            let message = document.getElementById("message");
+
+            if (data.status === "success") {
+              message.style.background = "#d1e7dd";
+              message.style.color = "#0f5132";
+              message.style.border = "2px solid #badbcc";
+
+              message.innerHTML = "Animal Sequence Verified ✅";
+
+              setTimeout(() => {
+                window.location.href = "/color-verify/";
+              }, 1000);
+            } else {
+              message.style.color = "red";
+
+              message.innerHTML =
+                "Wrong Animal Sequence ❌<br>Please try again.";
+
+              selectedAnimals = [];
+
+              document
+                .querySelectorAll(".animal-card")
+                .forEach((card) => card.classList.remove("selected"));
+
+              refreshBadges();
+
+              updateSequenceDisplay();
+            }
+          });
+      }
+    </script>
+  </body>
+</html>
